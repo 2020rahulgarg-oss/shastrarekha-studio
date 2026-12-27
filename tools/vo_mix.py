@@ -15,7 +15,7 @@ if not mus_src:
 mus, sr = sf.read(mus_src, always_2d=True)
 if sr != SR: mus = resample_poly(mus, SR, sr, axis=0)
 if mus.shape[1] == 1: mus = np.repeat(mus, 2, 1)
-vo = np.zeros(len(mus))
+vo = np.zeros(len(mus)); spans = []
 for L in P["lines"]:
     x, s = sf.read(L["wav"], always_2d=True); x = x.mean(1)
     if s != SR: x = resample_poly(x, SR, s)
@@ -27,12 +27,17 @@ for L in P["lines"]:
         open("/tmp/_a.raw","wb").write(x.astype("float32").tobytes())
         out = subprocess.run(["ffmpeg","-v","error","-f","f32le","-ar",str(SR),"-ac","1","-i","/tmp/_a.raw","-af",f"atempo={f:.3f}","-f","f32le","-"],capture_output=True).stdout
         x = np.frombuffer(out,"float32").astype(float); print(f"line at {L['t0']}s: {d:.2f}s > {L['win']}s, sped x{f:.2f}")
+    else: f = 1.0
     x = x/(np.sqrt(np.mean(x**2))+1e-9)*0.22
     i = int(L["t0"]*SR); n = min(len(x), len(vo)-i)
-    if n > 0: vo[i:i+n] += x[:n]
+    if n > 0: vo[i:i+n] += x[:n]; spans.append((L["t0"], i, i + n, round(f, 3)))
 env = np.convolve(np.abs(vo), np.ones(int(.15*SR))/int(.15*SR), "same")
 g = np.clip(env/0.03, 0, 1); g = np.convolve(g, np.ones(int(.25*SR))/int(.25*SR), "same")
-mix = mus*(1-0.72*g)[:,None] + vo[:,None]
+ducked = mus*(1-0.72*g)[:,None]
+for t0, a, b, f in spans:  # per-line report: speed factor and voice-over-music margin (dB)
+    m = np.sqrt(np.mean(ducked[a:b] ** 2)) + 1e-9; v = np.sqrt(np.mean(vo[a:b] ** 2)) + 1e-9
+    print("report", json.dumps({"t0": t0, "speed": f, "margin_db": round(20 * np.log10(v / m), 1)}))
+mix = ducked + vo[:,None]
 pk = np.max(np.abs(mix)); mix = mix/pk*0.95 if pk > 0.95 else mix
 sf.write("/tmp/_mix.wav", mix, SR)
 run("ffmpeg","-v","error","-y","-i",P["video"],"-i","/tmp/_mix.wav","-map","0:v","-map","1:a","-c:v","copy",

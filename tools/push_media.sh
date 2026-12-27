@@ -5,7 +5,7 @@ set -e
 keep=$(python3 -c "
 import json,datetime as d
 q=json.load(open('queue/queue.json'));now=d.datetime.now(d.timezone.utc).replace(tzinfo=None)
-print(' '.join(p['id']+'.mp4' for p in q['posts'] if p['status']!='posted' or (now-d.datetime.fromisoformat(p['posted_at'][:19])).days<3))")
+print(' '.join((p.get('url') or p['id']+'.mp4').rsplit('/',1)[-1] for p in q['posts'] if p['status']!='posted' or (now-d.datetime.fromisoformat(p['posted_at'][:19])).days<3))")
 ORIGIN=$(git remote get-url origin); tmp=$(mktemp -d); git fetch -q --depth 1 origin +media:refs/remotes/origin/media && git archive origin/media | tar -x -C $tmp || true
 cp post/*.mp4 $tmp/ 2>/dev/null || true
 cd $tmp && for f in *.mp4; do case " $keep " in *" $f "*) ;; *) rm -f "$f";; esac; done
