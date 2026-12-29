@@ -71,7 +71,7 @@ Goal: at least 8 posts with `status: "ready"` in `queue/queue.json` (4 days of b
 5. `PART <x> · अगला भाग: <next title>`. Side series use `<SERIES> #n · अगला: <next title>`.
 6. 5 hashtags: `#shastrarekha` and `#sanatandharma`, plus 3 topic tags (for example `#bhagavadgita #mahabharat #shiv`). No other links or @mentions.
 
-## 2. Post (daily 07:30 and 19:30 IST)
+## 2. Post (once a day, 19:13 IST; the morning post is off from 29 Dec 2026)
 
 1. Take the first post with `status: "ready"` in queue order.
    - If none exists, post nothing. Send a push notification: "No reel ready for the <slot> slot", and stop.
