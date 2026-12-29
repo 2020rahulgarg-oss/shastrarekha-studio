@@ -20,6 +20,18 @@ Each scheduled run starts in a fresh session and follows one section below. Work
 - Never reply to or send DMs; the owner handles DMs.
 - Every factual claim names its source text. Folk versions are called that. Nothing is presented as proven science.
 
+## Story format (from 29 Dec 2026): use this for every new reel
+
+Why: the first reels spent 7 s on effects before any story and nobody shared them.
+- **Second 0:** characters and conflict already on screen, voice speaking within 0.2 s, big Hindi title for the first 2.5 s. No countdown, static, confetti, "LET'S GO", or WOW/OMG stickers.
+- **One story, one question, one answer.** Character stories first; number and list topics later.
+- **Hindi captions burned in**, phrase by phrase, timed to the voice. Key phrases in yellow.
+- **Length 30–45 s.** End card at most 2 s: story number, next story, source.
+- **Cover:** the opening frame (`thumb_offset` 300). Keep the title below y = 290, because the profile grid crops the top and bottom 240 px.
+- Captions stay between y = 1300 and 1500, clear of Instagram's buttons.
+- Files: `story/stories/<ID>.json` (lines split into spoken phrases), `story/stories/<ID>.js` (scenes), `story/cast.js` (shared characters). Setup: `cd story && npm install`. Put voice clips in `story/vo/<ID>/0.wav`…, then `python3 prep.py <ID>`, `python3 render.py <ID>`.
+- New reels start as `status: "review"`. Only the owner's approval turns them into `ready`. `hold` and `review` posts are never published.
+
 ## 1. Studio (daily 02:30 IST)
 
 Goal: at least 8 posts with `status: "ready"` in `queue/queue.json` (4 days of buffer). Build at most 3 reels per run.
@@ -66,7 +78,7 @@ Goal: at least 8 posts with `status: "ready"` in `queue/queue.json` (4 days of b
 2. Check that `curl -sI <url>` returns 200. If it doesn't, run `tools/push_media.sh` only if `post/<ID>.mp4` exists. Otherwise mark the post `failed` and try the next ready one.
 3. Call Windsor `instagram_create_video_post` with:
    - `account` `17841480384684844`, `video_url` = the post's `url`, `caption`
-   - `is_ai_generated` true, `share_to_feed` true, `thumb_offset` 9000
+   - `is_ai_generated` true, `share_to_feed` true, `thumb_offset` = the post's own `thumb_offset` (use 9000 only if the post has none)
 4. On success: set `status: "posted"`, `posted_at` (UTC ISO), `media_id`. Read `media_permalink` with Windsor `get_data` (fields `media_id`, `media_permalink`, `date_preset` `last_1dT`) and store it. Commit and push.
 5. If the error mentions an action block, spam, a policy problem or a restriction: set `strategy.paused = true` with `pause_reason`, commit and push. Send a push notification with the error. Do not retry.
 6. Trial Reels: on the evening run only, when `strategy.trial_enabled` is true, take the next ready post whose `trial` is true, if any. Post it the same way with `trial_params: {"graduation_strategy": "SS_PERFORMANCE"}`.
@@ -98,7 +110,7 @@ Goal: at least 8 posts with `status: "ready"` in `queue/queue.json` (4 days of b
    - Reorder `rotation` so the best series by shares per 1,000 views appears twice.
    - Drop a series that was last for 2 weeks running.
    - For any reel above 3× the median views: add 2 new `topics` in the same format to its series, near the front.
-   - On or after 31 Jan 2027, set `trial_enabled` true. The Studio then marks one evening reel a day as `trial: true`.
+   - Set `trial_enabled` true only when it is 31 Jan 2027 or later AND followers are at least 200 (Instagram's minimum for a professional account). The Studio then marks one evening reel a day as `trial: true`.
    - Keep each topic list at 15 or more unused topics, and add new ones from the scriptures.
 5. Append a summary to `log/reviews.json`: date, followers, top 3 reels, KPIs, and what changed. Commit and push.
 6. Send a push notification of 3 lines: followers versus the milestone, the best reel and why, and what changes next week.

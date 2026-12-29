@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><style>@font-face{font-family:B2;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-devanagari-800-normal.woff2);unicode-range:U+0900-097F,U+200C-200D,U+25CC}@font-face{font-family:B2;font-weight:800;src:url(node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2);unicode-range:U+0000-00FF,U+2013-2026}body{margin:0}</style><canvas id=c width=1080 height=1920></canvas>
+<script src=cast.js></script><script>document.write(`<script src="stories/${TL.id}.js"><\/script>`)</script><script>
+function endCard(t){const a=TL.end0,k=t-a;sky('#14062a','#3d1246','#8a2436');glow(540,760,700,'rgba(255,170,70,.45)');stars(t,60,1200);
+ T('कहानी '+STORY.num,W/2,520,64,'#ffb45a');T('अगली कहानी',W/2,720,76,'#fff',{s:back(k/.2)});const ln=wrap(STORY.next,132,900);ln.forEach((q,j)=>T(q,W/2,880+j*150,132,'#ffd23f',{s:back((k-.08)/.25)}));T('स्रोत: '+STORY.src,W/2,1240,46,'#ffe9c2')}
+function render(t){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);
+ if(t>=TL.end0){endCard(t);mark();return}
+ let i=0;while(i<SC.length-1&&t>=L0(i+1))i++;SC[i](t);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;vignette();
+ const d=t-L0(i);if(i>0&&d<.16){g.fillStyle=`rgba(10,0,14,${.7*(1-d/.16)})`;g.fillRect(0,0,W,H)}
+ if(t<2.45){STORY.title.forEach((q,j)=>T(q,W/2,348+j*126,108,j?'#ffd23f':'#fff',{s:1}))}
+ caption(t);mark()}
+document.fonts.load('800 40px B2','कअ').then(()=>document.fonts.load('800 40px B2','A1')).then(()=>{window.READY=true});
+</script>

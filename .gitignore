@@ -1,4 +1,5 @@
+node_modules/
 build/
 post/
-engine/node_modules/
-__pycache__/
+story/build/
+story/vo/
