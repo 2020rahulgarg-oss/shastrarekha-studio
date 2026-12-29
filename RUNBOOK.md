@@ -30,45 +30,39 @@ Why: the first reels spent 7 s on effects before any story and nobody shared the
 - **Cover:** the opening frame (`thumb_offset` 300). Keep the title below y = 290, because the profile grid crops the top and bottom 240 px.
 - Captions stay between y = 1300 and 1500, clear of Instagram's buttons.
 - Files: `story/stories/<ID>.json` (lines split into spoken phrases), `story/stories/<ID>.js` (scenes), `story/cast.js` (shared characters). Setup: `cd story && npm install`. Put voice clips in `story/vo/<ID>/0.wav`…, then `python3 prep.py <ID>`, `python3 render.py <ID>`.
-- New reels start as `status: "review"`. Only the owner's approval turns them into `ready`. `hold` and `review` posts are never published.
+- Fully automatic (owner, 29 Dec 2026): a reel that passes every check in section 1 becomes `ready`. If anything is doubtful, mark it `review` and tell the owner. `hold` and `review` posts are never published.
 
-## 1. Studio (daily 02:30 IST)
+## 1. Studio (daily 02:17 IST)
 
-Goal: at least 8 posts with `status: "ready"` in `queue/queue.json` (4 days of buffer). Build at most 3 reels per run.
+Goal: at least 3 posts with `status: "ready"`. Build at most 2 reels per run; if 3 or more are ready, stop.
 
-1. Run `tools/setup.sh`.
-2. Pick what to build: the first posts with `status: "planned"`, in queue order.
-   - If fewer than 4 posts are planned, plan new ones first (step 3).
-3. **Planning new reels** (only when the library runs low). Append posts in pairs, morning then evening:
-   - **Morning (core):** next `PART <core_next_part>` from `topics.core`; then increment `core_next_part`.
-   - **Evening (rotation):** series `rotation[rotation_index % len]`, then increment `rotation_index`. Take the next unused topic from `topics.<series>`. Pill labels: `RAHASYA #n`, `KAHANI 60 #n`, `SHLOK DECODE #n`, `SHASTRA × SCIENCE #n` (n = `series_count.<series>` + 1, then increment it).
-   - Write `specs/<ID>.json` (IDs: `Core_37`, `Rahasya_1`, `Kahani_1`, `Shlok_1`, `Science_1`, and so on) in the same schema as `specs/Reel_1.1.json`:
-     - `title`: Hindi, at most 22 characters.
-     - `ep`: palette 1–6. Rotate it so neighbouring reels differ.
-     - `hook`: `big` at most 10 characters (a number or a 1–2 word shock); `q` is a Hindi question; `flash` is 3 short words.
-     - `hookvo`: `[direction, line]`, at most 14 words.
-     - Exactly 9 `scenes` of `[icon, word, [direction, line], opts]`. `word` is at most 18 characters. Each `line` is at most 9 Hindi words, or 14 words in a scene with `{"big":1}`. Use exactly 2 `big` scenes (a mid reveal and the final one). `{"count": N}` animates a number.
-     - `icon` and `icon2` must be names from `engine/icons.js`: atom bird boat book bow bull chariot circ coins conch crown door drop elephant eye falcon fish flame flute foot gem geometry globe grid group heart herb horse hourglass kalash ladder lotus merge mic moon mountain note om pen pillars question rope rr sage scales scroll seed stack star stars7 sun sunmoon temple tree trishul veena wave wheel.
-     - Directions use these words so the engine finds the calm scene: Curious, Bright, Warm, Storytelling, Grand, Wonder, Hushed, Tender, Calm, Reverent, Emotional, Playful, Suspenseful, Amazed.
-     - `next`: `{icon, pill, title}` of the next reel in the same series. Pick the next topic now and keep it in `strategy.used` so it is made next.
-     - Build the story as a thriller: a shock in the hook, a reveal every 1–2 scenes, and a satisfying final reveal.
-     - Add each new post to the queue as `{"id","series","title","spec","status":"planned"}`. Mark the topic as used.
-4. **Build each reel** (about 6 minutes each):
-   1. `tools/make_reel.sh specs/<ID>.json`.
-   2. Look at `build/<ID>_s3.jpg`, `_s25.jpg` and `_s50.jpg` with the Read tool. If text overlaps or runs off screen, shorten the words in the spec and render again (once).
-   3. Voice: for each line in `build/<ID>.vo.json`, call Cartesia `text_to_speech` with the line's `text`, voice and format above, and an `emotion` from its direction. Map directions to emotions: Curious → curious; Bright, Playful or Warm → happy; Grand or Heroic → proud; Wonder, Amazed or Awe → amazed; Hushed or Calm → calm; Tender, Wistful or Emotional → sad; Suspenseful or Mystical → mysterious; Excited → excited; otherwise content. Write each returned `download_url` into that line as `"url"`. Save the file.
-   4. `python3 tools/finish_reel.py <ID>`. It prints a line for any line sped up to fit. If a line was sped up by 1.18×, it was too long: shorten it, voice it again, and run finish again.
-   5. Write the caption (rules below). Set `status: "ready"`, `url` = public URL, `caption`.
-5. `tools/push_media.sh`. Then check `curl -sI <url>` returns 200 for each new reel.
-6. Commit `queue/`, `specs/` and `log/`, and push.
-7. If something failed twice, mark that post `status: "failed"` with a `note`, and move on to the next post.
+1. Run `tools/story_setup.sh`.
+2. **Topic:** take the first entry of `story/topics.json` `topics`. The previous reel's end card already promised it, so don't reorder. ID = `Kahani_<next_num>`. If fewer than 5 topics are left, add 5 new character stories, each with an exact source.
+3. **Check the story first.** Read the source passage with WebSearch/WebFetch (a translation of the named text), and write down the facts used. Say only what the source says. Never invent dialogue that changes the meaning. Leave out caste judgements, present-day politics and comparisons with other faiths. If the source can't be confirmed, skip to the next topic, and fix the previous reel's end card if it isn't posted yet.
+4. **Script:** 7–8 lines, 75–95 Hindi words in all.
+   - Line 1 is the most shocking moment of the story, in at most 14 words. Then go back and tell it in order. One question, one answer, and the answer comes last.
+   - Simple spoken Hindi. Put "…" or "।" where the voice should pause: each pause starts a new caption phrase.
+   - Write `story/stories/<ID>.json` in the format of `Kahani_2.json`: `lines` = lists of phrases; new `seed`; change `root` (130–175) and `scale` from the last reel; `booms` = [line, phrase] of 3–5 big moments.
+5. **Voice:** for each line, join its phrases with a space and call Cartesia `text_to_speech` (section 0 voice, `language` hi, one `emotion`: mysterious, curious, proud, amazed, sad, excited, calm or happy). Download each `download_url` at once to `story/vo/<ID>/<line number from 0>.wav`. If no `download_url` comes back, retry once, then stop and tell the owner.
+6. `cd story && python3 prep.py <ID>`. If it prints a NOTE, look at that phrase's timing. If the total is over 48 s, shorten the script.
+7. **Scenes:** write `story/stories/<ID>.js` in the format of `Kahani_2.js` (read it, `Kahani_1.js`, `cast.js` and `cast2.js` first). One scene function per line.
+   - Characters: `person({...})` for any adult (woman, crown, beard, sit, colours, arms, expression), `boyStand`, `boySit`, `father`, `yama`. Props and places: `hall`, `gate`, `cow`, `elephant`, `gold`, `palace`, `fire`, `earth`, `wave`, `arrow`, `stars`, `glow`, `motes`, `ground`, `sky`. Draw anything missing as a new function in `cast2.js`, in the same flat style with dark outlines.
+   - Use `PH(line, phrase)` so pictures change exactly on the spoken words. Something new must happen in every phrase. Alternate wide shots and close-ups; vary the place and colours.
+   - `title`: 2 short lines, at most about 14 characters each. `hot`: the key phrases, shown in yellow. `next`: the title of the next topic. `num`, `src`.
+   - Gods are shown with respect: calm, dignified, never comic or in a humiliating pose. No blood or gore.
+8. Preview: `python3 render.py <ID> <times>` at the middle of each phrase, and look at the pictures. Fix faces covered by text, cut-off bodies, overlapping characters, empty frames. Then `python3 render.py <ID>`.
+9. **Final check:** `python3 check.py <ID>` must print `"ok": true`, and you must look at `build/<ID>_sheet.jpg`. Every line must be readable, every face clear, every spelling right. If it still fails after 2 fixes, set `status: "review"`.
+10. Write the caption (rules below, plus one question to the viewer) and add to `queue/queue.json`: `{"id","series":"kahani","style":"story","title","status":"ready","url","caption","thumb_offset":300}`.
+11. In `story/topics.json`, move the topic to `used` and raise `next_num`.
+12. `tools/push_media.sh`; check that the URL returns 200. Commit `queue/`, `story/` and push.
+13. Send the owner each new reel's video with SendUserFile, with its title and planned posting date.
 
 **Caption rules** (at most about 150 words, Hinglish):
 1. A hook line with one emoji.
 2. A blank line, then 2–3 lines of context with the key number.
 3. `📜 Source: <text and chapter>`.
 4. A share line: "इसे उस दोस्त को भेजो जो …" (fit it to the topic) and 📩.
-5. `PART <x> · अगला भाग: <next title>`. Side series use `<SERIES> #n · अगला: <next title>`.
+5. `कहानी <n> · अगली कहानी: <next title>`.
 6. 5 hashtags: `#shastrarekha` and `#sanatandharma`, plus 3 topic tags (for example `#bhagavadgita #mahabharat #shiv`). No other links or @mentions.
 
 ## 2. Post (once a day, 19:13 IST; the morning post is off from 29 Dec 2026)

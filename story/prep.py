@@ -4,19 +4,22 @@ Tightens long pauses, works out when each phrase is spoken, makes music, writes 
 import json,sys,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt
 ID=sys.argv[1];S=json.load(open(f'stories/{ID}.json'));SR=48000;TEMPO=1.05;MAXGAP=.30;BETWEEN=.22
-def segs(x,need):
-    e=np.sqrt(np.convolve(x**2,np.ones(2400)/2400,'same'))
-    for mg in (.18,.15,.12,.22,.26,.3,.35,.4):
-        on=e>.012;nz=np.where(on)[0];out=[];s=nz[0];k=nz[0]
-        d=np.where(np.diff(nz)>mg*SR)[0]
-        st=[nz[0]]+[nz[i+1] for i in d];en=[nz[i] for i in d]+[nz[-1]]
-        if len(st)==need:return list(zip(st,en))
-    raise SystemExit(f'phrase count mismatch: {len(st)} spoken vs {need} written')
+def segs(x,need,ph):
+    """Split a spoken line into its written phrases: use the longest pauses, checked against expected length; never fails."""
+    e=np.sqrt(np.convolve(x**2,np.ones(1440)/1440,'same'));on=np.where(e>.012)[0];a0,b0=on[0],on[-1]
+    gi=np.where(np.diff(on)>.05*SR)[0];gaps=[(on[i],on[i+1]) for i in gi]
+    w=np.cumsum([len(p) for p in ph])/sum(len(p) for p in ph);cuts=[];lo=a0
+    for j in range(need-1):
+        ex=a0+w[j]*(b0-a0);best=max((g for g in gaps if g[0]>lo),key=lambda g:(g[1]-g[0])/SR-.55*abs((g[0]+g[1])/2-ex)/SR,default=None)
+        if best is None or abs((best[0]+best[1])/2-ex)>1.3*SR:
+            m=int(max(ex,lo+.15*SR));best=(m,m+1);print(f'NOTE phrase {j+1} "{ph[j]}": no clear pause, cut by length')
+        cuts.append(best);lo=best[1]
+    st=[a0]+[c[1] for c in cuts];en=[c[0] for c in cuts]+[b0];return list(zip(st,en))
 t=.10;vo=[];tl=[]
 for i,ph in enumerate(S['lines']):
     x,sr=sf.read(f'vo/{ID}/{i}.wav');x=x if x.ndim==1 else x.mean(1);assert sr==SR
     x=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af',f'atempo={TEMPO}','-f','f32le','-'],input=x.astype('float32').tobytes(),capture_output=True).stdout
-    x=np.frombuffer(x,'float32').astype(float);sg=segs(x,len(ph));x=x/np.sqrt(np.mean(x[sg[0][0]:sg[-1][1]]**2))*.2
+    x=np.frombuffer(x,'float32').astype(float);sg=segs(x,len(ph),ph);x=x/np.sqrt(np.mean(x[sg[0][0]:sg[-1][1]]**2))*.2
     L={'t0':t,'ph':[]}
     for j,(a,b) in enumerate(sg):
         a=max(0,a-1400);b=min(len(x),b+2400);c=x[a:b].copy();f=300;c[:f]*=np.linspace(0,1,f);c[-f:]*=np.linspace(1,0,f)
@@ -40,7 +43,7 @@ B=.8
 for i,at in enumerate(np.arange(0,D-S['end'],B/2)):
     p=i%8
     if p in(0,3,6):add(m,at,drum(58 if p==0 else 84),.30 if p==0 else .13)
-sc=np.array([0,1,4,5,7,8,11,12]);pos=4
+sc=np.array(S.get('scale',[0,1,4,5,7,8,11,12]));pos=4
 def flute(f,d):
     k=np.arange(int(d*SR))/SR;vib=1+.006*np.sin(2*np.pi*5.2*k)*np.minimum(1,k/.4);ph=2*np.pi*np.cumsum(f*vib)/SR
     y=np.sin(ph)+.28*np.sin(2*ph)+.08*np.sin(3*ph)+.03*rng.standard_normal(len(k));return y*np.minimum(1,k/.09)*np.minimum(1,(d-k)/.18)
