@@ -37,7 +37,7 @@ Why: the first reels spent 7 s on effects before any story and nobody shared the
 Goal: at least 3 posts with `status: "ready"`. Build at most 2 reels per run; if 3 or more are ready, stop.
 
 1. Run `tools/story_setup.sh`.
-2. **Topic:** take the first entry of `story/topics.json` `topics`. The previous reel's end card already promised it, so don't reorder. ID = `Kahani_<next_num>`. If fewer than 5 topics are left, add 5 new character stories, each with an exact source.
+2. **Topic:** read `lessons` in `story/topics.json` if present, then take the first entry of `story/topics.json` `topics`. The previous reel's end card already promised it, so don't reorder. ID = `Kahani_<next_num>`. If fewer than 5 topics are left, add 5 new character stories, each with an exact source.
 3. **Check the story first.** Read the source passage with WebSearch/WebFetch (a translation of the named text), and write down the facts used. Say only what the source says. Never invent dialogue that changes the meaning. Leave out caste judgements, present-day politics and comparisons with other faiths. If the source can't be confirmed, skip to the next topic, and fix the previous reel's end card if it isn't posted yet.
 4. **Script:** 7–8 lines, 75–95 Hindi words in all.
    - Line 1 is the most shocking moment of the story, in at most 14 words. Then go back and tell it in order. One question, one answer, and the answer comes last.
@@ -98,13 +98,13 @@ Goal: at least 3 posts with `status: "ready"`. Build at most 2 reels per run; if
    - Per media: `media_id`, `media_permalink`, `timestamp`, `media_views`, `media_reach`, `media_shares`, `media_saved`, `media_reel_avg_watch_time`, `media_follows`, `media_comments_count`.
    - Account: `followers_count`.
    - Map media to queue posts by `media_id`.
-2. Per reel: shares per 1,000 views, follows per 1,000 views, and average watch time as a share of its length (from `build_one` totals: about 67–75 s).
+2. Per reel: shares per 1,000 views, follows per 1,000 views, and average watch time as a share of its length (story reels: 30–48 s), and skip rate (`media_reel_skip_rate`).
 3. Milestone line, end of month: 31 Jan 10K · 28 Feb 50K · 31 Mar 150K · 30 Apr 350K · 31 May 650K · 30 Jun 1M. State whether the account is ahead of or behind this line.
-4. Change next week's plan by editing `queue/strategy.json`:
-   - Reorder `rotation` so the best series by shares per 1,000 views appears twice.
-   - Drop a series that was last for 2 weeks running.
-   - For any reel above 3× the median views: add 2 new `topics` in the same format to its series, near the front.
-   - Set `trial_enabled` true only when it is 31 Jan 2027 or later AND followers are at least 200 (Instagram's minimum for a professional account). The Studio then marks one evening reel a day as `trial: true`.
-   - Keep each topic list at 15 or more unused topics, and add new ones from the scriptures.
+4. Change next week's plan by editing `story/topics.json` (story reels) and `queue/strategy.json`:
+   - Leave the first topic where it is; the last end card already promised it.
+   - Move topics most like the best reel (same kind of character, source or question) nearer the front. For any reel above 3× the median views, add 2 similar stories with exact sources.
+   - Write one line in `story/topics.json` `lessons` on what the best and worst openings had in common. The Studio reads it before scripting.
+   - Set `trial_enabled` true only when it is 31 Jan 2027 or later AND followers are at least 200 (Instagram's minimum for a professional account).
+   - Keep 10 or more unused topics.
 5. Append a summary to `log/reviews.json`: date, followers, top 3 reels, KPIs, and what changed. Commit and push.
 6. Send a push notification of 3 lines: followers versus the milestone, the best reel and why, and what changes next week.

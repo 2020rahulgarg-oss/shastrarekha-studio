@@ -1,7 +1,7 @@
 #!/bin/bash
 # One-time setup for story reels in a fresh session. Run from the repo root.
 set -e
-(cd story && [ -d node_modules/@fontsource/baloo-2 ] || (cd story && npm install --silent --no-audit --no-fund >/dev/null))
+[ -d story/node_modules/@fontsource/baloo-2 ] || (cd story && npm install --silent --no-audit --no-fund >/dev/null)
 python3 -c "import soundfile" 2>/dev/null || pip install -q --break-system-packages soundfile
 mkdir -p story/build story/vo post
 python3 - <<'P'
