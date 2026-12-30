@@ -61,3 +61,27 @@ function hut(){P('M-200,0L-200,-170L200,-170L200,0Z','#c9905a');P('M-250,-150L0,
 function tree(s=1){P('M-24,0L-16,-240L16,-240L24,0Z','#6b3b1f');for(const[x,y,r]of[[0,-330,130],[-110,-260,100],[110,-260,100],[-60,-400,90],[70,-410,90]])E(x,y,r,r*.85,'#3f8f4a',6)}
 function forest(t){sky('#ffcf8a','#f29b5a','#8fbf6a');for(let i=0;i<5;i++)at(80+i*240,1240,.9+.2*rnd(i+3),()=>tree());ground(1200,'#6aa84f','#2f5f2a')}
 const GURU={robe:'#f0a030',robe2:'#b06a10',shawl:'#fff1c8',beard:'#efe9e2',hair:'#efe9e2',long:1},SHISHYA={robe:'#e8622c',robe2:'#a63a12',shawl:'#ffd27a',beard:'#3a2a2a',hair:'#241019'};
+// --- added for Kahani_5 ---
+function bowl(o={}){ // clay bowl of water. origin = bottom centre, ~300 wide, ~140 tall. o.salt 0..1 lump size, o.t time for ripples
+  const t=o.t||0;P('M-150,-112C-150,-24 -84,0 0,0C84,0 150,-24 150,-112Z','#b5523b');P('M-120,-60C-60,-40 60,-40 120,-60','',5,'#7a2e1f');
+  E(0,-112,152,30,'#7a2e1f');E(0,-110,134,22,'#6fc3e8',4);
+  for(let i=0;i<2;i++){g.globalAlpha*=.5;E(0,-110,40+((t*40+i*50)%110),8+((t*8+i*10)%18),null,3);g.globalAlpha/=.5}
+  if(o.salt>0){const s=o.salt;g.save();g.translate(-10,-116);g.scale(s,s);P('M-30,4L-22,-16L6,-22L30,-8L26,8L-6,14Z','#ffffff',5);P('M-22,-16L-2,-4L26,8M-2,-4L6,-22','',3,'#bcd6e6');g.restore()}
+  if(o.spark)for(let i=0;i<8;i++){g.globalAlpha=o.spark*(.4+.6*Math.abs(Math.sin(t*3+i)));E(-110+rnd(i+4)*220,-110+(rnd(i+9)-.5)*24,4,4,'#fff',0)}g.globalAlpha=1}
+function pothi(){ // bundle of palm-leaf manuscripts, origin centre, ~240 wide
+  for(let i=0;i<4;i++)P(`M-120,${-40+i*20}L120,${-40+i*20}L120,${-24+i*20}L-120,${-24+i*20}Z`,i%2?'#e9c46a':'#f4d58d',4);
+  P('M-130,-48L-110,-48L-110,44L-130,44Z','#8a4b12',5);P('M110,-48L130,-48L130,44L110,44Z','#8a4b12',5);P('M-40,-50L-40,46M40,-50L40,46','',6,'#d7263d')}
+function potSection(t,o={}){ // cut-away water pot. origin = centre, ~640 wide, ~760 tall. o.lv: 0 top,1 middle,2 bottom highlighted band; o.k band alpha; o.spark 0..1; o.lump 0..1
+  const body='M-150,-380L150,-380C150,-330 170,-300 250,-250C330,-190 330,250 220,340C140,390 -140,390 -220,340C-330,250 -330,-190 -250,-250C-170,-300 -150,-330 -150,-380Z';
+  P(body,'#b5523b',10);g.save();const cp=new Path2D('M-130,-300L130,-300C150,-280 200,-250 250,-210C310,-150 300,240 200,320C130,360 -130,360 -200,320C-300,240 -310,-150 -250,-210C-200,-250 -150,-280 -130,-300Z');g.clip(cp);
+  g.fillStyle=lin(-300,360,'#8fd8f5','#3d9bd0','#1c5f99');g.fillRect(-400,-300,800,700);
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();for(let x=-320;x<=320;x+=16)g.lineTo(x,-262+Math.sin(x*.03+t*3)*6);g.lineTo(320,-320);g.lineTo(-320,-320);g.fill();
+  if(o.lv!=null){const y=[-200,20,240][o.lv];g.globalAlpha=(o.k==null?1:o.k)*.55;g.fillStyle='#fff6c8';g.fillRect(-340,y-70,680,140);g.globalAlpha=1;glow(0,y,260,'rgba(255,240,170,.7)',o.k==null?1:o.k)}
+  const sp=o.spark||0;for(let i=0;i<70;i++){const x=(rnd(i)-.5)*480,y=-240+rnd(i+50)*560+Math.sin(t*1.5+i)*10;g.globalAlpha=sp*(.35+.65*Math.abs(Math.sin(t*2.5+i*1.7)));P(`M${x},${y-9}L${x+4},${y}L${x},${y+9}L${x-4},${y}Z`,'#ffffff',0)}g.globalAlpha=1;
+  if(o.lump>0){const s=o.lump;g.save();g.translate(0,250);g.scale(s*2,s*2);P('M-30,4L-22,-16L6,-22L30,-8L26,8L-6,14Z','#ffffff',4);g.restore()}
+  g.restore();P(body,'',10);P('M-160,-380L160,-380','',16,'#7a2e1f')}
+function drop(t){ // big water drop, origin centre, ~500 tall
+  const d='M0,-260C60,-150 190,-20 190,80C190,190 100,250 0,250C-100,250 -190,190 -190,80C-190,-20 -60,-150 0,-260Z';
+  glow(0,40,380,'rgba(140,210,255,.55)');g.fillStyle=lin(-260,250,'#bfeaff','#4fb0e6','#1f6fb0');g.fill(new Path2D(d));P(d,'',9);
+  P('M-110,40C-110,-10 -80,-60 -50,-100','',14,'rgba(255,255,255,.7)');
+  for(let i=0;i<22;i++){const a=rnd(i)*6.28,r=rnd(i+20)*140,x=Math.cos(a)*r,y=70+Math.sin(a)*r*.9;g.globalAlpha=.4+.6*Math.abs(Math.sin(t*3+i));P(`M${x},${y-10}L${x+4},${y}L${x},${y+10}L${x-4},${y}Z`,'#fff',0)}g.globalAlpha=1}
