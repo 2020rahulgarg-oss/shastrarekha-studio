@@ -85,3 +85,15 @@ function drop(t){ // big water drop, origin centre, ~500 tall
   glow(0,40,380,'rgba(140,210,255,.55)');g.fillStyle=lin(-260,250,'#bfeaff','#4fb0e6','#1f6fb0');g.fill(new Path2D(d));P(d,'',9);
   P('M-110,40C-110,-10 -80,-60 -50,-100','',14,'rgba(255,255,255,.7)');
   for(let i=0;i<22;i++){const a=rnd(i)*6.28,r=rnd(i+20)*140,x=Math.cos(a)*r,y=70+Math.sin(a)*r*.9;g.globalAlpha=.4+.6*Math.abs(Math.sin(t*3+i));P(`M${x},${y-10}L${x+4},${y}L${x},${y+10}L${x-4},${y}Z`,'#fff',0)}g.globalAlpha=1}
+// --- added for NewYear_2027 ---
+function fireworks(t,n=5,y0=180,y1=760){for(let i=0;i<n;i++){const per=2.0+rnd(i+1)*.9,ph=(t+rnd(i+3)*per)%per,x=110+rnd(i+11)*860,y=y0+rnd(i+17)*(y1-y0),c=['#ffd23f','#ff6b6b','#7fdcff','#c39bff','#9effa0','#ffa94d'][i%6];
+  if(ph<.35){const yy=mix(H*.75,y,es(ph/.35));g.globalAlpha=.85;E(x,yy,5,14,c,0);g.globalAlpha=1}
+  else{const k=(ph-.35)/(per-.35),r=40+260*es(Math.min(1,k*2.2));g.save();g.globalAlpha=Math.max(0,1-k*1.05);glow(x,y,r,'rgba(255,230,170,.3)');
+   for(let j=0;j<20;j++){const a=j/20*6.283+i,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+k*k*70,s=7*(1-k)+2.5;E(px,py,s,s,c,0);E(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6+k*k*50,s*.6,s*.6,'#fff',0)}g.restore()}}}
+function diya(t,p=0){glow(0,-70,150,'rgba(255,170,60,.65)',.85+.15*Math.sin(t*8+p));P('M-80,-24C-70,24 70,24 80,-24C40,-34 -40,-34 -80,-24Z','#c8642c',6);P('M-60,-6C-20,6 20,6 60,-6','',4,'#8a3a14');
+  const f=Math.sin(t*9+p)*5;P(`M-15,-28C-20,-56 ${f},-78 ${f},-104C${9+f},-78 20,-56 15,-28Z`,'#ffcf4a',4);P(`M-6,-32C-8,-50 ${f*.6},-62 ${f*.6},-74C${4+f*.6},-60 8,-48 6,-32Z`,'#fff4c0',0)}
+function lightRays(t,cx,cy,k,n=8){for(let i=0;i<n;i++){const a=i/n*6.283+.2,d=mix(820,90,es(k)),x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*1.1,c=['#ffd23f','#7fdcff','#ff9fd0','#9effa0'][i%4];
+  g.save();g.globalAlpha=k<1?1:.0;for(let s=0;s<6;s++){const q=s*28,xx=x+Math.cos(a)*q,yy=y+Math.sin(a)*q*1.1;g.globalAlpha=(1-s/6)*(k<1?1:0);E(xx,yy,16-s*2,16-s*2,c,0)}g.restore();if(k<1)glow(x,y,90,'rgba(255,240,190,.55)')}
+  if(k>.85)glow(cx,cy,520*cl((k-.85)/.4+.3),'rgba(255,235,170,.7)')}
+function soundArcs(t,x,y,s=1){for(let i=0;i<3;i++){const k=((t*1.4+i/3)%1);g.globalAlpha=1-k;P(`M${x+s*(30+k*120)},${y-60-k*60}C${x+s*(60+k*150)},${y-20} ${x+s*(60+k*150)},${y+20} ${x+s*(30+k*120)},${y+60+k*60}`,'',10,'#ffd23f')}g.globalAlpha=1}
+const RISHI={robe:'#f0a030',robe2:'#b06a10',shawl:'#fff1c8',beard:'#efe9e2',hair:'#efe9e2',long:1};
