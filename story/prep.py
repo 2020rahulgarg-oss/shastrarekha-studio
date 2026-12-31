@@ -19,7 +19,10 @@ t=.10;vo=[];tl=[]
 for i,ph in enumerate(S['lines']):
     x,sr=sf.read(f'vo/{ID}/{i}.wav');x=x if x.ndim==1 else x.mean(1);assert sr==SR
     x=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af',f'atempo={TEMPO}','-f','f32le','-'],input=x.astype('float32').tobytes(),capture_output=True).stdout
-    x=np.frombuffer(x,'float32').astype(float);sg=segs(x,len(ph),ph);x=x/np.sqrt(np.mean(x[sg[0][0]:sg[-1][1]]**2))*.2
+    x=np.frombuffer(x,'float32').astype(float);sg=segs(x,len(ph),ph)
+    if str(i) in S.get('cuts',{}):  # optional manual pauses [[a,b],..] in seconds of the original clip
+        e=np.sqrt(np.convolve(x**2,np.ones(1440)/1440,'same'));on=np.where(e>.012)[0];cs=[(int(a/TEMPO*SR),int(b/TEMPO*SR)) for a,b in S['cuts'][str(i)]]
+        sg=list(zip([on[0]]+[c[1] for c in cs],[c[0] for c in cs]+[on[-1]]));x=x/np.sqrt(np.mean(x[sg[0][0]:sg[-1][1]]**2))*.2
     L={'t0':t,'ph':[]}
     for j,(a,b) in enumerate(sg):
         a=max(0,a-1400);b=min(len(x),b+2400);c=x[a:b].copy();f=300;c[:f]*=np.linspace(0,1,f);c[-f:]*=np.linspace(1,0,f)

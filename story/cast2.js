@@ -97,3 +97,24 @@ function lightRays(t,cx,cy,k,n=8){for(let i=0;i<n;i++){const a=i/n*6.283+.2,d=mi
   if(k>.85)glow(cx,cy,520*cl((k-.85)/.4+.3),'rgba(255,235,170,.7)')}
 function soundArcs(t,x,y,s=1){for(let i=0;i<3;i++){const k=((t*1.4+i/3)%1);g.globalAlpha=1-k;P(`M${x+s*(30+k*120)},${y-60-k*60}C${x+s*(60+k*150)},${y-20} ${x+s*(60+k*150)},${y+20} ${x+s*(30+k*120)},${y+60+k*60}`,'',10,'#ffd23f')}g.globalAlpha=1}
 const RISHI={robe:'#f0a030',robe2:'#b06a10',shawl:'#fff1c8',beard:'#efe9e2',hair:'#efe9e2',long:1};
+// --- added for Kahani_6 (Kena Upanishad: Agni, Vayu, Indra, the Yaksha, Uma) ---
+const AGNI={robe:'#d7263d',robe2:'#8c1230',shawl:'#ff9f1c',crown:1,hair:'#5a1a10'},VAYU={robe:'#5fa8d3',robe2:'#2a6f97',shawl:'#f1f7ff',crown:1,hair:'#1d2a44'},
+ INDRA={robe:'#2a5db0',robe2:'#163a78',shawl:'#ffcf4a',crown:1,hair:'#241019'},UMA={woman:1,robe:'#c2185b',robe2:'#7a0f3a',shawl:'#ffcf4a',hair:'#1a0c14'};
+function flames(t,s=1,a=1){ // a ring of flames rising behind a figure; origin = base centre
+  g.save();g.globalAlpha*=a;glow(0,-260*s,420*s,'rgba(255,120,30,.55)');
+  for(let i=0;i<7;i++){const x=(i-3)*70*s,h=(240+80*Math.sin(t*7+i*1.7))*s*(1-Math.abs(i-3)*.12),q=Math.sin(t*9+i)*18*s;
+   for(const[c,k]of[['#f0471c',1],['#ff9f1c',.68],['#ffe27a',.38]])P(`M${x-46*s*k},0C${x-60*s*k},${-h*k*.45} ${x+q},${-h*k*.6} ${x+q},${-h*k}C${x+q+20*s*k},${-h*k*.6} ${x+60*s*k},${-h*k*.45} ${x+46*s*k},0Z`,c,k===1?5:0)}
+  g.restore()}
+function tinka(o={}){ // a single blade of grass, origin = base, ~260 tall; o.bend radians, o.glow 0..1
+  const b=o.bend||0;g.save();if(o.glow)glow(0,-130,200,'rgba(255,250,200,.8)',o.glow);g.rotate(b);
+  P('M-10,0C-14,-80 -10,-170 14,-262C22,-180 18,-90 12,0Z','#5fbf3a',6);P('M2,-10C4,-90 8,-170 13,-240','',4,'#2f7a1e');g.restore()}
+function yakshaForm(t,a=1){ // the Yaksha: a radiant, unknowable form of light (no face is drawn). origin = feet, ~900 tall
+  if(a<=0)return;g.save();g.globalAlpha*=a;glow(0,-450,760,'rgba(255,236,170,.55)');glow(0,-480,360,'rgba(255,255,240,.9)');
+  g.save();g.translate(0,-560);g.rotate(t*.15);for(let i=0;i<24;i++){g.rotate(Math.PI/12);P(`M0,-250L${i%2?14:22},-${i%2?340:420}L0,-${i%2?360:450}L-${i%2?14:22},-${i%2?340:420}Z`,'rgba(255,230,140,.85)',0)}g.restore();
+  g.lineWidth=8;g.strokeStyle='rgba(255,214,90,.9)';g.beginPath();g.arc(0,-560,250,0,7);g.stroke();
+  g.globalAlpha=a*.85;P('M-150,0C-170,-200 -120,-420 -70,-520C-110,-560 -90,-700 0,-710C90,-700 110,-560 70,-520C120,-420 170,-200 150,0Z','rgba(255,252,236,.95)',0);
+  g.globalAlpha=a;glow(0,-620,180,'rgba(255,255,255,.9)');for(let i=0;i<26;i++){const y=-((t*60*(1+rnd(i))+rnd(i+4)*900)%900),x=(rnd(i+8)-.5)*520;g.globalAlpha=a*.7*Math.sin(-y/900*3.14);g.fillStyle='#fff6c8';g.beginPath();g.arc(x,y,3+4*rnd(i+2),0,7);g.fill()}g.restore()}
+function windLines(t,k=1,y0=500,y1=1300){g.save();g.lineCap='round';for(let i=0;i<14;i++){const y=y0+rnd(i+3)*(y1-y0),x=((t*900*(0.7+rnd(i)*.6)+rnd(i+9)*1600)%1700)-300,L=180+rnd(i+1)*260;
+  g.globalAlpha=.75*k;g.lineWidth=8+rnd(i+5)*8;g.strokeStyle='#ffffff';g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+L*.3,y-26,x+L*.6,y+26,x+L,y);if(i%3===0){g.arc(x+L,y-34,34,Math.PI/2,Math.PI*1.9,true)}g.stroke()}g.restore()}
+function peaks(c1='#e9f2ff',c2='#8fa8c8'){P('M-100,1250L120,700L300,960L520,560L760,940L930,720L1180,1250Z',c2,7);for(const[x,y]of[[120,700],[520,560],[930,720]])P(`M${x-70},${y+110}L${x},${y}L${x+70},${y+110}L${x+30},${y+90}L${x},${y+120}L${x-30},${y+90}Z`,c1,5)}
+function tiara(){P('M-80,-150L-60,-200L-30,-170L0,-222L30,-170L60,-200L80,-150C40,-166 -40,-166 -80,-150Z','#ffcf4a',6);E(0,-182,10,12,'#2ec4b6',4)}
