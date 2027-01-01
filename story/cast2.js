@@ -118,3 +118,20 @@ function windLines(t,k=1,y0=500,y1=1300){g.save();g.lineCap='round';for(let i=0;
   g.globalAlpha=.75*k;g.lineWidth=8+rnd(i+5)*8;g.strokeStyle='#ffffff';g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+L*.3,y-26,x+L*.6,y+26,x+L,y);if(i%3===0){g.arc(x+L,y-34,34,Math.PI/2,Math.PI*1.9,true)}g.stroke()}g.restore()}
 function peaks(c1='#e9f2ff',c2='#8fa8c8'){P('M-100,1250L120,700L300,960L520,560L760,940L930,720L1180,1250Z',c2,7);for(const[x,y]of[[120,700],[520,560],[930,720]])P(`M${x-70},${y+110}L${x},${y}L${x+70},${y+110}L${x+30},${y+90}L${x},${y+120}L${x-30},${y+90}Z`,c1,5)}
 function tiara(){P('M-80,-150L-60,-200L-30,-170L0,-222L30,-170L60,-200L80,-150C40,-166 -40,-166 -80,-150Z','#ffcf4a',6);E(0,-182,10,12,'#2ec4b6',4)}
+// --- added for Kahani_7 (Mahabharata, Vana Parva: the Yaksha at the lake) ---
+const YUDH={robe:'#f0a030',robe2:'#b06a10',shawl:'#fff1c8',beard:'#241019',hair:'#241019'},BHIMA={robe:'#2e7d32',robe2:'#1b5e20',shawl:'#ffcf4a',hair:'#241019',beard:'#241019'},
+ ARJUNA={robe:'#1565c0',robe2:'#0d3c7a',shawl:'#ffd27a',hair:'#241019'},NAKULA={robe:'#8e24aa',robe2:'#5a1470',shawl:'#ffcf4a',hair:'#241019'},
+ SAHADEVA={robe:'#00897b',robe2:'#005a50',shawl:'#fff1c8',hair:'#241019'},KUNTI={woman:1,robe:'#efe6d2',robe2:'#b8a88a',shawl:'#ffcf4a',hair:'#3a2a2a'},
+ MADRI={woman:1,robe:'#d84315',robe2:'#8a2a0c',shawl:'#ffcf4a',hair:'#1a0c14'},DHARMA={robe:'#fbf6ea',robe2:'#c8b070',shawl:'#ffcf4a',crown:1,hair:'#241019',beard:'#241019'};
+function lotus(s=1){g.save();g.scale(s,s);E(0,8,70,20,'#3f8f4a',5);for(const a of[-.9,-.45,0,.45,.9])at(0,0,1,()=>P('M0,0C-22,-30 -14,-66 0,-80C14,-66 22,-30 0,0Z','#ff8fb8',5),a);g.restore()}
+function lake(y,t,w=620,h=130){E(540,y,w,h,'#2a5f96',8);E(540,y-8,w*.9,h*.74,'#3f86c4',0);
+  g.save();g.lineWidth=5;g.strokeStyle='rgba(220,240,255,.6)';for(let i=0;i<5;i++){const k=(t*.35+i/5)%1;g.globalAlpha=.7*(1-k);g.beginPath();g.ellipse(540+(rnd(i)-.5)*w*.8,y+(rnd(i+3)-.5)*h*.6,30+k*120,8+k*28,0,0,7);g.stroke()}g.restore();
+  for(const[x,yy,s]of[[-.6,-.2,.8],[.55,.15,.7],[.2,-.35,.55]])at(540+x*w,y+yy*h,1,()=>lotus(s))}
+function crane(o={}){ // a white crane, origin = feet, ~520 tall, faces right; o.talk opens the beak
+  g.save();P('M-24,0L-8,-210M22,0L8,-210','',9);P('M-44,0L0,0M-4,0L40,0','',7);
+  P('M-150,-300C-120,-250 -60,-200 20,-205C100,-210 120,-270 90,-310C40,-350 -60,-330 -150,-300Z','#f4f4ee');
+  P('M-160,-300C-110,-300 -30,-290 40,-260C-10,-240 -90,-250 -160,-300Z','#c9ccd2',6);P('M-150,-300L-200,-270L-150,-282Z','#2a2a30',5);
+  g.lineCap='round';g.lineWidth=46;g.strokeStyle=INK;g.beginPath();g.moveTo(70,-300);g.bezierCurveTo(140,-360,40,-420,100,-480);g.stroke();g.lineWidth=32;g.strokeStyle='#f4f4ee';g.stroke();
+  E(110,-490,38,30,'#f4f4ee',7);E(100,-516,16,9,'#d7263d',0);E(124,-494,6,6,INK,0);const k=(o.talk||0)*.18;
+  P(`M140,-498L250,${-486-30*k}L142,-484Z`,'#f0a030',5);if(k)P('M142,-482L236,-470L140,-470Z','#e08a20',5);g.restore()}
+function lying(o,x,y,s,k=1){at(x,y-150*s*k,s,()=>person({...o,blink:1,mouth:'flat',brow:0}),-Math.PI/2*k)}
