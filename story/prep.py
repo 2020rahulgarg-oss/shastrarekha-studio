@@ -3,11 +3,15 @@
 Tightens long pauses, works out when each phrase is spoken, makes music, writes build/ID.wav and build/ID.tl.json"""
 import json,sys,subprocess,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt
-ID=sys.argv[1];S=json.load(open(f'stories/{ID}.json'));SR=48000;TEMPO=1.05;MAXGAP=.30;BETWEEN=.22
+ID=sys.argv[1];S=json.load(open(f'stories/{ID}.json'));SR=48000;TEMPO=1.0 if 'tone' in S and len(next(iter(S['tone'].values()))[0])>2 else 1.05;MAXGAP=.30;BETWEEN=.22
+BREAKS='tone' in S and len(next(iter(S['tone'].values()))[0])>2  # takes voiced with ~1.1 s breaks between phrases
 def segs(x,need,ph):
     """Split a spoken line into its written phrases: use the longest pauses, checked against expected length; never fails."""
     e=np.sqrt(np.convolve(x**2,np.ones(1440)/1440,'same'));on=np.where(e>.012)[0];a0,b0=on[0],on[-1]
     gi=np.where(np.diff(on)>.05*SR)[0];gaps=[(on[i],on[i+1]) for i in gi]
+    big=sorted(g for g in gaps if (g[1]-g[0])/SR>1.15)
+    if BREAKS and len(big)==need-1:  # the written breaks are the longest silences: cut exactly there
+        st=[a0]+[c[1] for c in big];en=[c[0] for c in big]+[b0];return list(zip(st,en))
     w=np.cumsum([len(p) for p in ph])/sum(len(p) for p in ph);cuts=[];lo=a0
     for j in range(need-1):
         ex=a0+w[j]*(b0-a0);best=max((g for g in gaps if g[0]>lo),key=lambda g:(g[1]-g[0])/SR-.55*abs((g[0]+g[1])/2-ex)/SR,default=None)
@@ -42,11 +46,18 @@ for i,ph in enumerate(S['lines']):
         e=np.sqrt(np.convolve(x**2,np.ones(1440)/1440,'same'));on=np.where(e>.012)[0];cs=[(int(a/TEMPO*SR),int(b/TEMPO*SR)) for a,b in S['cuts'][str(i)]]
         sg=list(zip([on[0]]+[c[1] for c in cs],[c[0] for c in cs]+[on[-1]]));x=x/np.sqrt(np.mean(x[sg[0][0]:sg[-1][1]]**2))*.2
     L={'t0':t,'ph':[]}
+    tn=TONE.get(str(i))  # performed script: [speed, volume, pause_after] per phrase, applied here (Cartesia ignores most mid-take speed tags)
+    if tn:ref=np.sqrt(np.mean(np.concatenate([x[a:b] for a,b in sg])**2))+1e-9
     for j,(a,b) in enumerate(sg):
-        a=max(0,a-1400);b=min(len(x),b+2400);c=x[a:b].copy();f=300;c[:f]*=np.linspace(0,1,f);c[-f:]*=np.linspace(1,0,f)
+        a=max(0,a-1400);b=min(len(x),b+2400);c=x[a:b].copy()
+        if tn:
+            sp=min(1.16,tn[j][0]*(S.get('pace',1.05) if i<len(S['lines'])-2 else 1.0))
+            if abs(sp-1)>.005:c=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af',f'atempo={sp:.3f}','-f','f32le','-'],input=c.astype('float32').tobytes(),capture_output=True).stdout,'float32').astype(float)
+            c=c/ref*.16*tn[j][1]
+        f=300;c[:f]*=np.linspace(0,1,f);c[-f:]*=np.linspace(1,0,f)
         vo.append((t,c));L['ph'].append([round(t,3),round(t+len(c)/SR,3),ph[j]]);t+=len(c)/SR
-        if j<len(sg)-1:t+=min(MAXGAP,(sg[j+1][0]-sg[j][1])/SR)*.7
-    L['t1']=t;tl.append(L);t+=BETWEEN
+        if j<len(sg)-1:t+=(tn[j][2]*S.get('pausek',1) if tn and len(tn[j])>2 else min(MAXGAP,(sg[j+1][0]-sg[j][1])/SR)*.7)
+    L['t1']=t;tl.append(L);t+=(tn[-1][2]*S.get('pausek',1) if tn and len(tn[-1])>2 else BETWEEN)
 t+=S.get('hold',1.0)  # let the last scene settle before the end card
 D=round(t+S['end'],2);N=int(D*SR);v=np.zeros(N)
 for a,c in vo:
