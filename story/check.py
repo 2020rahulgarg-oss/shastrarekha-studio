@@ -14,5 +14,5 @@ rows=-(-len(fs)//9);subprocess.run(['ffmpeg','-v','error','-y','-start_number','
 text=json.dumps(S,ensure_ascii=False)+J
 bad=[w for w in ['follow','subscribe','फॉलो','फ़ॉलो','सब्सक्राइब'] if w in text.lower()]
 o=dict(id=ID,dur=round(d,1),streams=st,lufs=lu,mb=round(os.path.getsize(V)/1e6,1),black=bl,first_voice=TL['lines'][0]['t0'],source=('src:' in J),banned=bad)
-o['ok']=30<=d<=48 and 'h264,1080,1920' in st and 'aac' in st and abs(lu+14)<=1.2 and o['mb']<48 and bl==0 and o['source'] and not bad and o['first_voice']<=.2
+o['ok']=30<=d<=55 and 'h264,1080,1920' in st and 'aac' in st and abs(lu+14)<=1.2 and o['mb']<48 and bl==0 and o['source'] and not bad and o['first_voice']<=.2
 print(json.dumps(o,ensure_ascii=False))

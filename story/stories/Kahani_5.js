@@ -50,4 +50,9 @@ const SC=[
   else{const k=es((t-b)/.8);sky('#120626','#3a1250','#8a3a5a');stars(t,90,1100);glow(540,1000,900*k+1,'rgba(255,210,120,.6)');glow(540,1000,380*k+1,'rgba(255,250,220,.8)');motes(t,50,'#ffe9a8');
    T('तत् त्वम् असि',W/2,500,124,'#ffd23f',{stroke:'#5a1a00',lw:30,s:back((t-b)/.35)});
    at(540,t<c?1430:1560,t<c?.95:1.25,()=>person({...SVK,sit:1,mouth:'smile',brow:.6,eye:t<c?.6:1,look:0}))}},
+ // 8: pride dissolved like salt in water / "Father, explain more" (the warm close)
+ t=>{const a=PH(8,1),k=es((t-L0(8))/3);sky(`rgb(${mix(42,255,k)|0},${mix(26,210,k)|0},${mix(90,150,k)|0})`,'#f0a070','#ffe2b0');at(540,mix(820,560,k),1,()=>sunDisk(t,110,.9));ground(1180,'#c8a070','#7a5a3a');
+  if(t<a){at(540,1290,1.4,()=>bowl({t}));motes(t,40,'#fff6d0',700,1250);at(860,1330,.7,()=>person({...SVK,sit:1,look:-1,lookY:.5,mouth:'smile',brow:-.1,eye:.9}))}
+  else{motes(t,36,'#fff2c0',500,1250);at(270,1330,.8,()=>person({...UDD,sit:1,look:1,mouth:'smile',brow:-.1,eye:.9}));
+   at(810,1330,.8,()=>person({...SVK,sit:1,look:-1,mouth:'open',talk:speak(t),brow:-.15,eye:.95,tilt:.06,armR:-.5,armL:-.5}))}},
 ];

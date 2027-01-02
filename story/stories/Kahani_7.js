@@ -1,5 +1,6 @@
-const STORY={hot:['बेजान','सवालों का जवाब','गिर पड़े','वही ग़लती','पानी नहीं पिया','आश्चर्य','अमर','एक भाई','नकुल को','माद्री','स्वयं धर्म','जीवन मिला'],
+const STORY={hot:['बेजान','सवालों का जवाब','गिर पड़े','वही ग़लती','पानी नहीं पिया','आश्चर्य','अमर','एक भाई','नकुल को','माद्री','स्वयं धर्म','जीवन दे दिया','सबसे बड़ा धर्म'],
  title:['तालाब, चार लाशें','और एक सवाल'],next:'जिसने यमराज को हरा दिया',num:7,src:'महाभारत, वन पर्व (यक्ष प्रश्न)'};
+const mixC=(a,b,k)=>{const h=q=>[1,3,5].map(i=>parseInt(q.substr(i,2),16)),x=h(a),y=h(b);return'rgb('+x.map((v,i)=>Math.round(mix(v,y[i],k))).join(',')+')'};
 const F4=[SAHADEVA,ARJUNA,BHIMA,NAKULA];
 const night=(a='#0b1030',b='#20305a',c='#3a5a6a')=>{sky(a,b,c);stars(0,50,800);ground(1120,'#2f5a3a','#0f2014')};
 const wood=(t,a='#ffcf8a',b='#f29b5a',c='#8fbf6a')=>{sky(a,b,c);for(let i=0;i<5;i++)at(80+i*240,1180,.8+.2*rnd(i+3),()=>tree());ground(1150,'#6aa84f','#2f5f2a')};
@@ -51,14 +52,21 @@ const SC=[
   if(t<a){night('#120a2a','#2a1a4a','#5a3a5a');at(540,1060,.6,()=>yakshaForm(t));fourLying(1250,.34);T('1',860,720,260,'#ffd23f',{stroke:'#2a0a3a',lw:34,s:back((t-PH(6,0)-1.2)/.3)})}
   else if(t<b){sky('#1a1a3a','#3a2a5a','#6a4a6a');at(540,1660,1.38,()=>person({...YUDH,look:Math.sin(t*3),brow:-.7,eye:1,mouth:'flat',armR:-.15,armL:-.15}))}
   else{night('#0b1030','#20305a','#3a5a6a');glow(540,1180,380,'rgba(255,240,180,.75)');lying(NAKULA,720,1300,.6);motes(t,30,'#ffe9a8',800,1400)}},
- // 7: Kunti's son - me / Madri's son should live too / the Yaksha was Dharma himself, all lived
- t=>{const a=PH(7,1),b=PH(7,2);
+ // 7: Kunti's son - me / so Madri's son should live too
+ t=>{const a=PH(7,1);
   if(t<a){sky('#ffe0c0','#f0b080','#c07a5a');glow(540,700,500,'rgba(255,240,200,.5)');ground(1220,'#c8a070','#7a5a3a');
    at(330,1330,.72,()=>person({...KUNTI,look:1,mouth:'smile',brow:0}));at(760,1330,.72,()=>person({...YUDH,look:-1,mouth:'open',talk:speak(t),brow:0,armR:-.5}))}
-  else if(t<b){sky('#ffd0b0','#e0907a','#a06a6a');glow(540,700,500,'rgba(255,230,200,.5)');ground(1220,'#c8a070','#7a5a3a');
-   glow(330,1000,330,'rgba(255,245,220,.55)');at(330,1330,.72,()=>person({...MADRI,look:1,mouth:'flat',brow:-.4}));const k=es((t-a)/1);glow(760,1150,300,'rgba(255,240,180,.7)',k);if(k<.98)lying(NAKULA,700,1330,.6,1-k);else at(700,1330,.6,()=>person({...NAKULA,look:-1,mouth:"smile",brow:0}))}
-  else{const k=es((t-b-1.1)/.9);sky('#ffe7b0','#ffc46a','#e08a5a');glow(540,520,600,'rgba(255,250,220,.8)');
-   at(540,840,.56,()=>person({...DHARMA,mouth:'smile',brow:0,eye:.9,armR:-.6,armL:-.6}));
-   [[130,SAHADEVA],[320,ARJUNA],[540,YUDH],[760,BHIMA],[950,NAKULA]].forEach(([x,o],i)=>{if(o===YUDH)at(x,1250,.46,()=>person({...o,lookY:-.6,mouth:'smile',brow:.2,armR:-.4,armL:-.4}));
-    else{const kk=cl(k*1.6-i*.15);if(kk<1)lying(o,x+40,1250,.28,1-kk);else at(x,1250,.46,()=>person({...o,lookY:-.6,mouth:'smile',brow:.2,eye:.9}))}})}},
+  else{sky('#ffd0b0','#e0907a','#a06a6a');glow(540,700,500,'rgba(255,230,200,.5)');ground(1220,'#c8a070','#7a5a3a');
+   glow(260,1000,330,'rgba(255,245,220,.55)');at(260,1330,.72,()=>person({...MADRI,look:1,mouth:'smile',brow:0}));glow(760,1200,300,'rgba(255,240,180,.6)');
+   lying(NAKULA,1010,1330,.56)}},
+ // 8: the Yaksha was pleased - Dharma himself / and gave life to all four brothers
+ t=>{const a=PH(8,1),k=es((t-a-.6)/1.6);sky('#ffe7b0','#ffc46a','#e08a5a');glow(540,520,600,'rgba(255,250,220,.8)');
+  const d=es((t-L0(8))/1.2);at(540,840,.56,()=>{g.globalAlpha=d;person({...DHARMA,mouth:'smile',brow:0,eye:.9,armR:-.6-.5*k,armL:-.6-.5*k});g.globalAlpha=1});if(t>=a)motes(t,40,'#fff2b0',700,1300);
+  [[130,SAHADEVA],[320,ARJUNA],[540,YUDH],[760,BHIMA],[950,NAKULA]].forEach(([x,o],i)=>{if(o===YUDH)at(x,1250,.46,()=>person({...o,lookY:-.6,mouth:'smile',brow:.2,armR:-.4,armL:-.4}));
+   else{const kk=cl(k*1.6-i*.15);if(kk<1)lying(o,x+40,1250,.28,1-kk);else at(x,1250,.46,()=>person({...o,lookY:-.6,mouth:'smile',brow:.2,eye:.9}))}})},
+ // 9: not causing pain to anyone / that is the highest dharma  (the warm close)
+ t=>{const k=es((t-L0(9))/2.5);sky(mixC('#2a1a5a','#ffd9a0',k),mixC('#8a4a7a','#ffb870',k),'#ffe9c0');
+  at(540,mix(1180,980,k),1,()=>sunDisk(t,150,.9));ground(1120,'#c8a070','#7a5a3a');lake(1330,t,640,110);
+  [[190,SAHADEVA],[365,ARJUNA],[540,YUDH],[715,BHIMA],[890,NAKULA]].forEach(([x,o],i)=>at(x,1170,.38,()=>person({...o,mouth:'smile',brow:.1,eye:.85,blink:Math.sin(t*1.3+i)>.97?1:0,armR:-.25,armL:-.25})));
+  motes(t,36,'#fff2c0',500,1250);glow(540,1000,500,'rgba(255,230,170,.35)')},
 ];

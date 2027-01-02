@@ -26,7 +26,8 @@ Why: the first reels spent 7 s on effects before any story and nobody shared the
 - **Second 0:** characters and conflict already on screen, voice speaking within 0.2 s, big Hindi title for the first 2.5 s. No countdown, static, confetti, "LET'S GO", or WOW/OMG stickers.
 - **One story, one question, one answer.** Character stories first; number and list topics later.
 - **Hindi captions burned in**, phrase by phrase, timed to the voice. Key phrases in yellow.
-- **Length 30–45 s.** End card at most 2 s: story number, next story, source.
+- **Length 38–54 s** (check.py allows 30–55). After the last word the closing scene holds 1 s, then the end card fades in for about 2.6 s: story number, next story, source.
+- **End warm (owner, 2 Jan 2027).** The last line is a calm closing line taken from the source: the resolution, a blessing or the lesson in the text's own words. Never end on a question, a cliffhanger or a shock. Voice it slowly and softly, and draw a warm, bright closing scene (dawn, soft light, characters at peace). prep.py brings the music home by itself: the drum stops at the last line, the flute settles on the root over a warm chord with bells, and everything fades out over about 2 s. Never put `booms` on the last line.
 - **Cover:** the opening frame (`thumb_offset` 300). Keep the title below y = 290, because the profile grid crops the top and bottom 240 px.
 - Captions stay between y = 1300 and 1500, clear of Instagram's buttons.
 - Files: `story/stories/<ID>.json` (lines split into spoken phrases), `story/stories/<ID>.js` (scenes), `story/cast.js` (shared characters). Setup: `cd story && npm install`. Put voice clips in `story/vo/<ID>/0.wav`…, then `python3 prep.py <ID>`, `python3 render.py <ID>`.
@@ -39,12 +40,16 @@ Goal: at least 3 posts with `status: "ready"`. Build at most 2 reels per run; if
 1. Run `tools/story_setup.sh`.
 2. **Topic:** read `lessons` in `story/topics.json` if present, then take the first entry of `story/topics.json` `topics`. The previous reel's end card already promised it, so don't reorder. ID = `Kahani_<next_num>`. If fewer than 5 topics are left, add 5 new character stories, each with an exact source.
 3. **Check the story first.** Read the source passage with WebSearch/WebFetch (a translation of the named text), and write down the facts used. Say only what the source says. Never invent dialogue that changes the meaning. Leave out caste judgements, present-day politics and comparisons with other faiths. If the source can't be confirmed, skip to the next topic, and fix the previous reel's end card if it isn't posted yet.
-4. **Script:** 7–8 lines, 75–95 Hindi words in all.
+4. **Script:** 8–10 lines, 85–110 Hindi words in all, the last line being the warm closing line (see Story format).
    - Line 1 is the most shocking moment of the story, in at most 14 words. Then go back and tell it in order. One question, one answer, and the answer comes last.
    - Simple spoken Hindi. Put "…" or "।" where the voice should pause: each pause starts a new caption phrase.
-   - Write `story/stories/<ID>.json` in the format of `Kahani_2.json`: `lines` = lists of phrases; new `seed`; change `root` (130–175) and `scale` from the last reel; `booms` = [line, phrase] of 3–5 big moments.
-5. **Voice:** for each line, join its phrases with a space and call Cartesia `text_to_speech` (section 0 voice, `language` hi, one `emotion`: mysterious, curious, proud, amazed, sad, excited, calm or happy). Download each `download_url` at once to `story/vo/<ID>/<line number from 0>.wav`. If no `download_url` comes back, retry once, then stop and tell the owner.
-6. `cd story && python3 prep.py <ID>`. If it prints a NOTE, look at that phrase's timing. If the total is over 48 s, shorten the script.
+   - Write `story/stories/<ID>.json` in the format of `Kahani_7.json`: `lines` = lists of phrases; new `seed`; change `root` (130–175) and `scale` from the last reel; `booms` = [line, phrase] of 3–5 big moments (none in the last line); `end` 2.6; `tone` = for each line, one `[speed, volume]` per phrase (see Voice).
+5. **Voice: one take per phrase, performed.** Cartesia's `emotion` has no effect in Hindi, so the performance comes from speed, loudness, pauses and punctuation. Call `text_to_speech` once per phrase (section 0 voice, `language` hi, no `emotion`) with the phrase's `speed` from `tone`, and download at once to `story/vo/<ID>/<line>_<phrase>.wav` (both from 0).
+   - Plan `tone` like a storyteller: the hook and the big reveals are louder (volume 1.15–1.3) at speed 1.0–1.1; suspense and "…" build-ups are slower and quieter (0.85–0.9 speed, 0.85–0.95 volume); dialogue is lively (0.95–1.05); the last two lines are slow and gentle (speed 0.8–0.9, volume 0.9–1.0). Vary it from phrase to phrase, because a flat run of 1.0s sounds dull.
+   - Write punctuation for the voice: "!" for surprise, "?" for real questions, "…" for a held pause (prep.py keeps a 0.38 s pause after "…").
+   - prep.py plays the story body at `pace` (default 1.05) and the last two lines at 1.0. Raise `pace` to 1.08 if the reel runs over 54 s.
+   - If no `download_url` comes back, retry once, then stop and tell the owner.
+6. `cd story && python3 prep.py <ID>`. If the total is over 55 s, shorten the script or raise `pace`.
 7. **Scenes:** write `story/stories/<ID>.js` in the format of `Kahani_2.js` (read it, `Kahani_1.js`, `cast.js` and `cast2.js` first). One scene function per line.
    - Characters: `person({...})` for any adult (woman, crown, beard, sit, colours, arms, expression), `boyStand`, `boySit`, `father`, `yama`. Props and places: `hall`, `gate`, `cow`, `elephant`, `gold`, `palace`, `fire`, `earth`, `wave`, `arrow`, `stars`, `glow`, `motes`, `ground`, `sky`. Draw anything missing as a new function in `cast2.js`, in the same flat style with dark outlines.
    - Use `PH(line, phrase)` so pictures change exactly on the spoken words. Something new must happen in every phrase. Alternate wide shots and close-ups; vary the place and colours.

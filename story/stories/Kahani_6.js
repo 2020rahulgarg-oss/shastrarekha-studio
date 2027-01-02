@@ -1,4 +1,4 @@
-const STORY={hot:['नहीं जला','जीत हमारी','यक्ष','तिनका','हिला तक नहीं','ग़ायब','उमा हैमवती','ब्रह्म था','महिमा'],
+const STORY={hot:['नहीं जला','जीत हमारी','यक्ष','तिनका','हिला तक नहीं','ग़ायब','उमा हैमवती','ब्रह्म था','महिमा','सबसे पहले','श्रेष्ठ'],
  title:['देवताओं का घमंड','किसने तोड़ा?'],next:'एक तालाब, चार लाशें, एक सवाल',num:6,src:'केन उपनिषद् 3–4'};
 const field=(a='#1a1440',b='#4a2a6a',c='#c0703a')=>{sky(a,b,c);stars(0,40,700);ground(1220,'#5a6a3a','#1f2a14')};
 const heaven=t=>{sky('#ffe7b0','#ffc46a','#e08a5a');glow(540,300,700,'rgba(255,250,220,.7)');for(let i=0;i<6;i++)E(100+i*190,1150+Math.sin(i*2)*30,170,60,'#fff4e6',0);ground(1220,'#fff1d6','#e8c79a')};
@@ -55,4 +55,10 @@ const SC=[
    at(540,1680,1.38,()=>{person({...UMA,mouth:'open',talk:speak(t),brow:-.1,look:0,neck:1,armR:-.7});g.save();g.translate(0,-652);tiara();g.restore()})}
   else{const k=es((t-b)/.9);sky('#120626','#3a1250','#8a3a5a');stars(t,80,1000);glow(540,420,900*k+1,'rgba(255,220,130,.6)');glow(540,420,300*k+1,'rgba(255,255,235,.9)');
    for(const[x,o]of[[220,AGNI],[540,INDRA],[860,VAYU]])at(x,1330,.72,()=>person({...o,lookY:mix(-.6,.8,k),tilt:0,brow:-.3,eye:mix(1,.7,k),mouth:'smile'}))}},
+// 8: Indra was the first to know Brahman / so he became the foremost of the gods (the warm close)
+ t=>{const a=PH(8,1),k=es((t-L0(8))/3);sky(`rgb(${mix(42,255,k)|0},${mix(26,214,k)|0},${mix(90,160,k)|0})`,'#f0a070','#ffe6b8');peaks('#fff6e8','#e8b890');
+  glow(540,560,520,'rgba(255,245,210,.7)');motes(t,40,'#fff2c0',400,1250);ground(1220,'#f0d9a8','#c8a070');
+  if(t<a){glow(540,900,380,'rgba(255,250,225,.8)',k);at(540,1660,1.38,()=>person({...INDRA,lookY:-.5,mouth:'smile',brow:-.1,eye:.95,armR:-.35,armL:-.35}))}
+  else{for(const[x,o,l]of[[200,AGNI,1],[880,VAYU,-1]])at(x,1330,.62,()=>person({...o,look:l*.6,mouth:'smile',brow:-.1,eye:.9,armR:-.2,armL:-.2}));
+   glow(540,1000,300,'rgba(255,245,210,.8)');at(540,1360,.78,()=>person({...INDRA,mouth:'smile',brow:-.1,eye:.95,armR:-.5,armL:-.5}))}},
 ];
